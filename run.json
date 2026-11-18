@@ -1,0 +1,31 @@
+{
+ "config": "linux-spidermonkey",
+ "date": "2026-11-18",
+ "time_start": 1795035359786,
+ "time_end": 1795037494750,
+ "run_info": {
+  "os": "linux",
+  "processor": "x86_64",
+  "version": "Ubuntu 22.04",
+  "os_version": "22.04",
+  "bits": 64,
+  "has_sandbox": true,
+  "display": null,
+  "automation": false,
+  "linux_distro": "Ubuntu",
+  "apple_silicon": false,
+  "apple_catalina": false,
+  "win10_2004": false,
+  "win10_2009": false,
+  "win11_2009": false,
+  "js_engine": "spidermonkey",
+  "revision": "757f4b9671a7d1855ef3a47060ac3eb3f0d9ce80",
+  "python_version": 3,
+  "product": "servo",
+  "debug": false,
+  "verify": false,
+  "wasm": false,
+  "headless": false
+ },
+ "base_revision": "a19af13eeb92816a54ddb645c13eabbdfbff05bf"
+}
