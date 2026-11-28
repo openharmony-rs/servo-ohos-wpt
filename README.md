@@ -1,19 +1,23 @@
 # servo-ohos WPT
 
-The [web-platform-tests](https://web-platform-tests.org/) results of every `ohos-main` commit of
-[servo-ohos](https://github.com/openharmony-rs/servo-ohos) and of the upstream Servo commit it is
-based on, and the dashboard that shows their pass rates:
+The [web-platform-tests](https://web-platform-tests.org/) results of every `ohos-main` and
+`ohos-v0.6` commit of [servo-ohos](https://github.com/openharmony-rs/servo-ohos) and of the
+upstream Servo commit it is based on, and the dashboard that shows their pass rates:
 <https://openharmony-rs.github.io/servo-ohos-wpt/>. This repository runs no tests itself: the
 results come from the CI of servo-ohos and of servo/servo.
 
 ## Configurations
 
-| Configuration                 | Results                                                                          |
-| ----------------------------- | -------------------------------------------------------------------------------- |
-| `linux-spidermonkey`          | the Linux WPT job of servo-ohos for an `ohos-main` push, `checked-release`, 20 chunks |
-| `linux-quickjs`               | the QuickJS WPT job of the same servo-ohos run, on the servo-quickjs commit that `ohos-main` pins |
-| `upstream-linux-spidermonkey` | the Linux WPT job of servo/servo's merge queue for the commit that `ohos-main` is based on |
-| `ohos-dayu200-quickjs`        | servo-ohos's nightly device WPT run on a DAYU200 board, `checked-release` with QuickJS and the RDB storage backend, a subset of WPT in two chunks |
+| Configuration                          | Results                                                                          |
+| -------------------------------------- | -------------------------------------------------------------------------------- |
+| `linux-spidermonkey`                   | the Linux WPT job of servo-ohos for an `ohos-main` push, `checked-release`, 20 chunks |
+| `linux-quickjs`                        | the QuickJS WPT job of the same servo-ohos run, on the servo-quickjs commit that `ohos-main` pins |
+| `upstream-linux-spidermonkey`          | the Linux WPT job of servo/servo's merge queue for the commit that `ohos-main` is based on |
+| `ohos-dayu200-quickjs`                 | servo-ohos's nightly device WPT run on a DAYU200 board, `checked-release` with QuickJS and the RDB storage backend, a subset of WPT in two chunks |
+| `ohos-v06-linux-spidermonkey`          | the same as `linux-spidermonkey` for an `ohos-v0.6` push, servo-ohos's patch stack on Servo's v0.6 releases |
+| `ohos-v06-linux-quickjs`               | the same as `linux-quickjs` for an `ohos-v0.6` push |
+| `ohos-v06-upstream-linux-spidermonkey` | the same as `upstream-linux-spidermonkey` for `ohos-v0.6`: the servo/servo commit that Servo's v0.6 release branch starts from |
+| `ohos-v06-dayu200-quickjs`             | the same as `ohos-dayu200-quickjs` for `ohos-v0.6`, without the RDB storage backend, when dispatched with `store` |
 
 Until 2026-10-22, this repository built servoshell (`release`) and ran WPT itself; those runs
 are kept. Each configuration has its own score history, and two runs of different configurations
@@ -134,6 +138,11 @@ and `.gz`/`.xz`. When a test appears more than once, the last result wins.
 - servo-ohos's `ohos-device-wpt.yml` runs a subset of WPT every night on the DAYU200 board of a
   self-hosted runner, when `ohos-main` changed since its last stored run, and calls `store.yml`
   with `chunks: 2` and `upstream: false`.
+- servo-ohos's `ohos-v0.6` branch has the same two workflows. They store their runs as the
+  `ohos-v06-*` configurations, and the Linux one passes
+  `upstream-config: ohos-v06-upstream-linux-spidermonkey`.
+  GitHub starts scheduled workflows only on the default branch, so its device run is stored only
+  when it is dispatched with `store`.
 - `store.yml` runs in servo-ohos. It stores the results of the configurations that have all
   their chunks and no run of the revision yet. It looks up the upstream base with the GitHub
   compare API and, unless it has a run already, stores the results of servo/servo's CI for it,
@@ -142,8 +151,8 @@ and `.gz`/`.xz`. When a test appears more than once, the last result wins.
   the site.
 
 `store.yml` takes the token from the `servo-ohos-wpt` environment of servo-ohos, which only
-`ohos-main` can use. Create the environment, with that branch policy, before servo-ohos gets the
-workflow: GitHub creates a missing environment without any policy. Its `SERVO_OHOS_WPT_TOKEN` secret is a fine-grained personal access token
+`ohos-main` and `ohos-v0.6` can use. Create the environment, with that branch policy, before
+servo-ohos gets the workflow: GitHub creates a missing environment without any policy. Its `SERVO_OHOS_WPT_TOKEN` secret is a fine-grained personal access token
 with read and write access to the contents of this repository. It pushes the runs, starts
 `publish.yml`, and downloads servo/servo's artifacts, which a fine-grained token can do for
 any public repository.

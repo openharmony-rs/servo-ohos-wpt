@@ -2,5 +2,9 @@
   { "id": "linux-spidermonkey", "branch": "ohos-main", "label": "Linux, SpiderMonkey", "base": "upstream-linux-spidermonkey" },
   { "id": "linux-quickjs", "branch": "ohos-main", "label": "Linux, QuickJS" },
   { "id": "upstream-linux-spidermonkey", "branch": "ohos-main", "label": "Upstream base, Linux, SpiderMonkey" },
-  { "id": "ohos-dayu200-quickjs", "branch": "ohos-main", "label": "OpenHarmony DAYU200, QuickJS, RDB, nightly subset", "compare": "linux-quickjs" }
+  { "id": "ohos-dayu200-quickjs", "branch": "ohos-main", "label": "OpenHarmony DAYU200, QuickJS, RDB, nightly subset", "compare": "linux-quickjs" },
+  { "id": "ohos-v06-linux-spidermonkey", "branch": "ohos-v0.6", "label": "ohos-v0.6, Linux, SpiderMonkey", "base": "ohos-v06-upstream-linux-spidermonkey" },
+  { "id": "ohos-v06-linux-quickjs", "branch": "ohos-v0.6", "label": "ohos-v0.6, Linux, QuickJS" },
+  { "id": "ohos-v06-upstream-linux-spidermonkey", "branch": "ohos-v0.6", "label": "ohos-v0.6, upstream base, Linux, SpiderMonkey" },
+  { "id": "ohos-v06-dayu200-quickjs", "branch": "ohos-v0.6", "label": "ohos-v0.6, OpenHarmony DAYU200, QuickJS, nightly subset", "compare": "ohos-v06-linux-quickjs" }
 ]
