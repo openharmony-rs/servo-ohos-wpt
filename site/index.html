@@ -10,7 +10,7 @@
 <h1>Servo OpenHarmony WPT pass rates</h1>
 <p>
   <a href="https://web-platform-tests.org/">Web Platform Tests</a> results of the
-  <code>ohos-main</code> commits of <a href="https://github.com/openharmony-rs/servo-ohos">servo-ohos</a>,
+  <code id="branch-name">ohos-main</code> commits of <a href="https://github.com/openharmony-rs/servo-ohos">servo-ohos</a>,
   one line per configuration. The upstream base line shows the results of the
   <a href="https://github.com/servo/servo">servo/servo</a> commit that each tested commit is based on,
   and dotted vertical lines mark rebases onto a newer upstream.
@@ -20,6 +20,7 @@
 </p>
 <nav class="crumbs" id="crumbs"></nav>
 <div class="controls">
+  <label id="branch-control" hidden>Branch <select id="branch"></select></label>
   <label>Period <select id="period"></select></label>
   <label>Metric
     <select id="metric">
@@ -36,6 +37,7 @@
 <section id="changes"></section>
 <script>
 const PERIODS = { "Last month": 1, "Last 3 months": 3, "Last 6 months": 6, "Last year": 12, "All runs": null };
+const DEFAULT_BRANCH = "ohos-main";
 // Upstream Servo's wpt.fyi runs, scored by DioxusLabs/browser-wpt-results in the same format.
 const UPSTREAM = {
   id: "upstream",
@@ -378,7 +380,22 @@ async function drawChanges(area) {
 
 async function main() {
   const index = await (await fetch("summary/index.json")).json();
-  configs = await Promise.all(index.configs.map(async c => ({
+  // Each branch has a page of its own, so that the runs of a branch on an older Servo release don't mix with
+  // ohos-main's.
+  const branches = [...new Set(index.configs.map(c => c.branch))];
+  const branch = new URLSearchParams(location.search).get("branch") || DEFAULT_BRANCH;
+  // A branch without stored runs gets an empty page rather than another branch's runs.
+  const options = branches.includes(branch) ? branches : [...branches, branch];
+  $("branch").innerHTML = options.map(b => `<option>${escape(b)}</option>`).join("");
+  $("branch").value = branch;
+  $("branch-control").hidden = options.length < 2;
+  $("branch").addEventListener("change", () => {
+    const url = new URL(location);
+    url.searchParams.set("branch", $("branch").value);
+    location.assign(url);
+  });
+  $("branch-name").textContent = branch;
+  configs = await Promise.all(index.configs.filter(c => c.branch === branch).map(async c => ({
     ...c,
     color: `var(--series-${c.slot % 4 + 1})`,
     runs: (await fetchJson(`summary/${c.id}/runs.json`)).runs,
@@ -386,7 +403,7 @@ async function main() {
   })));
   charted = configs.filter(c => !configs.some(other => other.base === c.id));
   if (!charted.length) {
-    $("chart").innerHTML = '<div class="empty">No runs stored yet.</div>';
+    $("chart").innerHTML = `<div class="empty">No runs of ${escape(branch)} stored yet.</div>`;
     return;
   }
   // Not the runs of upstream bases: servo/servo's CI ran them, often days before they are stored.

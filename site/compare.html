@@ -10,9 +10,9 @@
 <h1>Differences between OpenHarmony and Linux</h1>
 <p>
   The latest run of an OpenHarmony configuration, test by test, against the run of its Linux configuration
-  that tested the same <code>ohos-main</code> commit. Only the tests that both ran count, so both scores are
-  over the same tests. The score counts each test as the fraction of its subtests that pass.
-  <a href="./">Back to the pass rates</a>.
+  that tested the same servo-ohos commit, or else its latest run. Only the tests that both ran count, so
+  both scores are over the same tests. The score counts each test as the fraction of its subtests that pass.
+  <a id="back" href="./">Back to the pass rates</a>.
 </p>
 <nav class="crumbs" id="crumbs"></nav>
 <div class="controls">
@@ -81,11 +81,14 @@ async function render() {
   const config = configs.find(c => c.id === $("config").value);
   const other = configs.find(c => c.id === config.compare);
   const data = await fetchJson(`summary/${config.id}/divergences.json`);
+  if (config.id !== $("config").value) return;
   const area = currentArea();
   const parts = area ? area.split("/") : [];
+  const passRates = `./?branch=${encodeURIComponent(config.branch)}`;
+  $("back").href = passRates;
   $("crumbs").innerHTML = `<span>${[`<a href="#">All tests</a>`,
     ...parts.map((part, i) => `<a href="#${areaPath(parts.slice(0, i + 1).join("/"))}">${escape(part)}</a>`)]
-    .join(" / ")}</span><a class="aside" href="./#${areaPath(area)}">Pass rates of this directory</a>`;
+    .join(" / ")}</span><a class="aside" href="${escape(passRates)}#${areaPath(area)}">Pass rates of this directory</a>`;
   document.title = `${area ? `${area} · ` : ""}OpenHarmony and Linux · Servo OpenHarmony WPT`;
   if (!data) {
     $("note").textContent = `There is no comparison for ${config.label} yet.`;
@@ -161,7 +164,8 @@ async function main() {
   }
   $("config").innerHTML = compared.map(c => `<option value="${escape(c.id)}">${escape(c.label)}</option>`).join("");
   const wanted = new URLSearchParams(location.search).get("config");
-  if (compared.some(c => c.id === wanted)) $("config").value = wanted;
+  const missing = wanted && !compared.some(c => c.id === wanted);
+  if (wanted && !missing) $("config").value = wanted;
   $("config").addEventListener("change", () => {
     const url = new URL(location);
     url.searchParams.set("config", $("config").value);
@@ -170,6 +174,10 @@ async function main() {
   });
   $("filter").addEventListener("change", render);
   addEventListener("hashchange", render);
+  if (missing) {
+    $("note").textContent = `There is no comparison for ${wanted} yet.`;
+    return;
+  }
   await render();
 }
 

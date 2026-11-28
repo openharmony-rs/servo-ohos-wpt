@@ -535,6 +535,13 @@ def site(args: argparse.Namespace) -> None:
     shutil.copytree(REPO_ROOT / "site", out)
     known = json.loads((REPO_ROOT / "configs.json").read_text())
     order = {c["id"]: slot for slot, c in enumerate(known)}
+    branches = {c["id"]: c["branch"] for c in known}
+    # The dashboard shows one branch at a time, so a colour slot counts only the configurations of the branch.
+    slots: dict[str, int] = {}
+    per_branch: dict[str, int] = defaultdict(int)
+    for c in known:
+        slots[c["id"]] = per_branch[c["branch"]]
+        per_branch[c["branch"]] += 1
     labels = {c["id"]: c["label"] for c in known}
     bases = {c["id"]: c["base"] for c in known if "base" in c}
     compared = {c["id"]: c["compare"] for c in known if "compare" in c}
@@ -578,7 +585,8 @@ def site(args: argparse.Namespace) -> None:
             {
                 "id": config,
                 "label": labels.get(config, config),
-                "slot": order.get(config, len(order) + len(index)),
+                "branch": branches.get(config, "ohos-main"),
+                "slot": slots.get(config, len(order) + len(index)),
                 "runs": len(runs),
                 **({"base": bases[config]} if config in bases else {}),
             }

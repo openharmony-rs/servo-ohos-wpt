@@ -17,15 +17,15 @@ store config name +reports:
     python3 scripts/wpt_store.py store --wpt {{ wpt }} --config {{ config }} --name {{ name }} {{ reports }}
 
 # Store the WPT results of servo/servo's CI for an upstream commit, e.g. the base of older runs
-store-upstream commit:
+store-upstream commit config="upstream-linux-spidermonkey":
     #!/usr/bin/env bash
     set -euo pipefail
-    if python3 scripts/wpt_store.py tested --config upstream-linux-spidermonkey {{ commit }}; then exit 0; fi
+    if python3 scripts/wpt_store.py tested --config {{ config }} {{ commit }}; then exit 0; fi
     tmp=$(mktemp -d)
     trap 'rm -rf "${tmp:?}"' EXIT
     scripts/upstream_reports.sh {{ commit }} "$tmp"
     name=$(python3 scripts/wpt_store.py next-name)
-    python3 scripts/wpt_store.py store --wpt {{ wpt }} --config upstream-linux-spidermonkey --name "$name" "$tmp"/*.json
+    python3 scripts/wpt_store.py store --wpt {{ wpt }} --config {{ config }} --name "$name" "$tmp"/*.json
 
 # Record the servo/servo commit that the tested revision of stored runs is based on
 set-base base +runs:

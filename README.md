@@ -13,13 +13,20 @@ results come from the CI of servo-ohos and of servo/servo.
 | `linux-spidermonkey`          | the Linux WPT job of servo-ohos for an `ohos-main` push, `checked-release`, 20 chunks |
 | `linux-quickjs`               | the QuickJS WPT job of the same servo-ohos run, on the servo-quickjs commit that `ohos-main` pins |
 | `upstream-linux-spidermonkey` | the Linux WPT job of servo/servo's merge queue for the commit that `ohos-main` is based on |
-| `ohos-dayu200-quickjs`        | servo-ohos's nightly device WPT run on a DAYU200 board, `checked-release` with QuickJS and the RDB storage backend, a subset of WPT in one chunk |
+| `ohos-dayu200-quickjs`        | servo-ohos's nightly device WPT run on a DAYU200 board, `checked-release` with QuickJS and the RDB storage backend, a subset of WPT in two chunks |
 
 Until 2026-10-22, this repository built servoshell (`release`) and ran WPT itself; those runs
 are kept. Each configuration has its own score history, and two runs of different configurations
 can be compared with `just diff`. The DAYU200 runs only cover a subset of WPT, the one set in
 servo-ohos's `ohos-device-wpt.yml`, so their total score is the pass rate of that subset; compare them
 with the other configurations per directory.
+
+Each configuration belongs to a servo-ohos branch, its `branch` in `configs.json`. The dashboard
+shows one branch at a time, `ohos-main` unless the page is opened with `?branch=<branch>`: the
+chart, the scores and the changed tests are those of the branch's configurations only, so that
+the runs of a branch on an older Servo release don't mix with `ohos-main`'s. A branch whose runs
+record their upstream base needs an upstream configuration of its own, because the latest run of
+an upstream configuration is the base of the latest run based on it.
 
 The runs of servo-ohos record their upstream base, the servo/servo commit that the tested
 revision is based on (its merge base with servo/servo `main`). The dashboard draws the
@@ -107,6 +114,7 @@ just diff linux-spidermonkey/2026-10-08 linux-spidermonkey/2026-10-08.2 -v
 just store linux-spidermonkey 2026-10-08 wptreport/*.json  # store wptreport chunks
 just set-base <servo/servo commit> linux-spidermonkey/2026-10-08  # record the upstream base of a run
 just store-upstream <servo/servo commit>       # store servo/servo's results for a commit (needs gh)
+just store-upstream <commit> <upstream config> # the same for another branch's upstream configuration
 just serve                                     # build the dashboard locally
 ```
 
@@ -125,7 +133,7 @@ and `.gz`/`.xz`. When a test appears more than once, the last result wins.
   runs.
 - servo-ohos's `ohos-device-wpt.yml` runs a subset of WPT every night on the DAYU200 board of a
   self-hosted runner, when `ohos-main` changed since its last stored run, and calls `store.yml`
-  with `chunks: 1` and `upstream: false`.
+  with `chunks: 2` and `upstream: false`.
 - `store.yml` runs in servo-ohos. It stores the results of the configurations that have all
   their chunks and no run of the revision yet. It looks up the upstream base with the GitHub
   compare API and, unless it has a run already, stores the results of servo/servo's CI for it,
@@ -141,8 +149,10 @@ with read and write access to the contents of this repository. It pushes the run
 any public repository.
 
 To add a configuration, add its WPT artifact to the `artifacts` input of the `store.yml` call
-in servo-ohos and give it a label in `configs.json`. To remove a broken run, delete its ref with
-`git push origin --delete refs/runs/<config>/<name>` and run `publish.yml`.
+in servo-ohos and give it a label and a branch in `configs.json`. For a branch other than
+`ohos-main`, the `upstream-config` input of the call names the branch's upstream configuration.
+To remove a broken run, delete its ref with `git push origin --delete refs/runs/<config>/<name>`
+and run `publish.yml`.
 
 ## License
 
