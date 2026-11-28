@@ -10,9 +10,9 @@
 <h1>Differences between OpenHarmony and Linux</h1>
 <p>
   The latest run of an OpenHarmony configuration, test by test, against the run of its Linux configuration
-  that tested the same <code>ohos-main</code> commit. Only the tests that both ran count, so both scores are
+  that tested the same servo-ohos commit. Only the tests that both ran count, so both scores are
   over the same tests. The score counts each test as the fraction of its subtests that pass.
-  <a href="./">Back to the pass rates</a>.
+  <a id="back" href="./">Back to the pass rates</a>.
 </p>
 <nav class="crumbs" id="crumbs"></nav>
 <div class="controls">
@@ -83,9 +83,11 @@ async function render() {
   const data = await fetchJson(`summary/${config.id}/divergences.json`);
   const area = currentArea();
   const parts = area ? area.split("/") : [];
+  const passRates = `./?branch=${encodeURIComponent(config.branch)}`;
+  $("back").href = passRates;
   $("crumbs").innerHTML = `<span>${[`<a href="#">All tests</a>`,
     ...parts.map((part, i) => `<a href="#${areaPath(parts.slice(0, i + 1).join("/"))}">${escape(part)}</a>`)]
-    .join(" / ")}</span><a class="aside" href="./#${areaPath(area)}">Pass rates of this directory</a>`;
+    .join(" / ")}</span><a class="aside" href="${escape(passRates)}#${areaPath(area)}">Pass rates of this directory</a>`;
   document.title = `${area ? `${area} · ` : ""}OpenHarmony and Linux · Servo OpenHarmony WPT`;
   if (!data) {
     $("note").textContent = `There is no comparison for ${config.label} yet.`;

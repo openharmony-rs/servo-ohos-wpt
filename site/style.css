@@ -46,6 +46,7 @@ p { margin: 0 0 16px; color: var(--muted); }
 a { color: var(--series-1); }
 .controls { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 16px 0; }
 label { display: flex; flex-direction: column; font-size: 0.85rem; color: var(--muted); gap: 4px; }
+[hidden] { display: none; }
 select { font: inherit; padding: 4px 8px; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 8px; font-size: 0.9rem; }
 .legend span { white-space: nowrap; }

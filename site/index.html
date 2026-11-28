@@ -10,7 +10,7 @@
 <h1>Servo OpenHarmony WPT pass rates</h1>
 <p>
   <a href="https://web-platform-tests.org/">Web Platform Tests</a> results of the
-  <code>ohos-main</code> commits of <a href="https://github.com/openharmony-rs/servo-ohos">servo-ohos</a>,
+  <code id="branch-name">ohos-main</code> commits of <a href="https://github.com/openharmony-rs/servo-ohos">servo-ohos</a>,
   one line per configuration. The upstream base line shows the results of the
   <a href="https://github.com/servo/servo">servo/servo</a> commit that each tested commit is based on,
   and dotted vertical lines mark rebases onto a newer upstream.
@@ -20,6 +20,7 @@
 </p>
 <nav class="crumbs" id="crumbs"></nav>
 <div class="controls">
+  <label id="branch-control" hidden>Branch <select id="branch"></select></label>
   <label>Period <select id="period"></select></label>
   <label>Metric
     <select id="metric">
@@ -378,7 +379,21 @@ async function drawChanges(area) {
 
 async function main() {
   const index = await (await fetch("summary/index.json")).json();
-  configs = await Promise.all(index.configs.map(async c => ({
+  // Each branch has a page of its own, so that the runs of a branch on an older Servo release don't mix with
+  // ohos-main's.
+  const branches = [...new Set(index.configs.map(c => c.branch))];
+  const wanted = new URLSearchParams(location.search).get("branch");
+  const branch = branches.includes(wanted) ? wanted : branches[0];
+  $("branch").innerHTML = branches.map(b => `<option>${escape(b)}</option>`).join("");
+  $("branch").value = branch;
+  $("branch-control").hidden = branches.length < 2;
+  $("branch").addEventListener("change", () => {
+    const url = new URL(location);
+    url.searchParams.set("branch", $("branch").value);
+    location.assign(url);
+  });
+  if (branch) $("branch-name").textContent = branch;
+  configs = await Promise.all(index.configs.filter(c => c.branch === branch).map(async c => ({
     ...c,
     color: `var(--series-${c.slot % 4 + 1})`,
     runs: (await fetchJson(`summary/${c.id}/runs.json`)).runs,

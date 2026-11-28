@@ -1,6 +1,6 @@
 [
-  { "id": "linux-spidermonkey", "label": "Linux, SpiderMonkey", "base": "upstream-linux-spidermonkey" },
-  { "id": "linux-quickjs", "label": "Linux, QuickJS" },
-  { "id": "upstream-linux-spidermonkey", "label": "Upstream base, Linux, SpiderMonkey" },
-  { "id": "ohos-dayu200-quickjs", "label": "OpenHarmony DAYU200, QuickJS, RDB, nightly subset", "compare": "linux-quickjs" }
+  { "id": "linux-spidermonkey", "branch": "ohos-main", "label": "Linux, SpiderMonkey", "base": "upstream-linux-spidermonkey" },
+  { "id": "linux-quickjs", "branch": "ohos-main", "label": "Linux, QuickJS" },
+  { "id": "upstream-linux-spidermonkey", "branch": "ohos-main", "label": "Upstream base, Linux, SpiderMonkey" },
+  { "id": "ohos-dayu200-quickjs", "branch": "ohos-main", "label": "OpenHarmony DAYU200, QuickJS, RDB, nightly subset", "compare": "linux-quickjs" }
 ]

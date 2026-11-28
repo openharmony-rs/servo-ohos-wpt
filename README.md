@@ -21,6 +21,13 @@ can be compared with `just diff`. The DAYU200 runs only cover a subset of WPT, t
 servo-ohos's `ohos-device-wpt.yml`, so their total score is the pass rate of that subset; compare them
 with the other configurations per directory.
 
+Each configuration belongs to a servo-ohos branch, its `branch` in `configs.json`. The dashboard
+shows one branch at a time, `ohos-main` unless the page is opened with `?branch=<branch>`: the
+chart, the scores and the changed tests are those of the branch's configurations only, so that
+the runs of a branch on an older Servo release don't mix with `ohos-main`'s. A branch whose runs
+record their upstream base needs an upstream configuration of its own, because the latest run of
+an upstream configuration is the base of the latest run based on it.
+
 The runs of servo-ohos record their upstream base, the servo/servo commit that the tested
 revision is based on (its merge base with servo/servo `main`). The dashboard draws the
 `linux-spidermonkey` runs together with the `upstream-linux-spidermonkey` run of their base,
@@ -107,6 +114,7 @@ just diff linux-spidermonkey/2026-10-08 linux-spidermonkey/2026-10-08.2 -v
 just store linux-spidermonkey 2026-10-08 wptreport/*.json  # store wptreport chunks
 just set-base <servo/servo commit> linux-spidermonkey/2026-10-08  # record the upstream base of a run
 just store-upstream <servo/servo commit>       # store servo/servo's results for a commit (needs gh)
+just store-upstream <commit> <upstream config> # the same for another branch's upstream configuration
 just serve                                     # build the dashboard locally
 ```
 
@@ -141,8 +149,10 @@ with read and write access to the contents of this repository. It pushes the run
 any public repository.
 
 To add a configuration, add its WPT artifact to the `artifacts` input of the `store.yml` call
-in servo-ohos and give it a label in `configs.json`. To remove a broken run, delete its ref with
-`git push origin --delete refs/runs/<config>/<name>` and run `publish.yml`.
+in servo-ohos and give it a label and a branch in `configs.json`. For a branch other than
+`ohos-main`, the `upstream-config` input of the call names the branch's upstream configuration.
+To remove a broken run, delete its ref with `git push origin --delete refs/runs/<config>/<name>`
+and run `publish.yml`.
 
 ## License
 

@@ -23,13 +23,17 @@ on:
         description: Also store the results of servo/servo's CI for the upstream base, in 20 chunks
         default: true
         type: boolean
+      upstream-config:
+        description: The configuration that stores the results of servo/servo's CI for the upstream base
+        default: upstream-linux-spidermonkey
+        type: string
     secrets:
       SERVO_OHOS_WPT_TOKEN:
         required: true
 
 env:
   RESULTS_REPOSITORY: openharmony-rs/servo-ohos-wpt
-  UPSTREAM_CONFIG: upstream-linux-spidermonkey
+  UPSTREAM_CONFIG: ${{ inputs.upstream-config }}
   # servo/servo's merge queue runs WPT in 20 chunks.
   UPSTREAM_CHUNKS: 20
   WPT_CLI_VERSION: 0.1.1
