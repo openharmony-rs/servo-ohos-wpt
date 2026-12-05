@@ -1,0 +1,31 @@
+{
+ "config": "linux-quickjs",
+ "date": "2026-12-05",
+ "time_start": 1796476079142,
+ "time_end": 1796477657186,
+ "run_info": {
+  "os": "linux",
+  "processor": "x86_64",
+  "version": "Ubuntu 22.04",
+  "os_version": "22.04",
+  "bits": 64,
+  "has_sandbox": true,
+  "display": null,
+  "automation": false,
+  "linux_distro": "Ubuntu",
+  "apple_silicon": false,
+  "apple_catalina": false,
+  "win10_2004": false,
+  "win10_2009": false,
+  "win11_2009": false,
+  "js_engine": "quickjs",
+  "revision": "2a2426f4baf3196eb67eef259010274ab61a8cc7",
+  "python_version": 3,
+  "product": "servo",
+  "debug": false,
+  "verify": false,
+  "wasm": false,
+  "headless": false
+ },
+ "base_revision": "a19af13eeb92816a54ddb645c13eabbdfbff05bf"
+}
