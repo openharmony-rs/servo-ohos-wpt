@@ -1,0 +1,1 @@
+{"status":"OK","subtests":[{"name":"The element shadows its form owner","status":"PASS"},{"name":"The element shadows the document","status":"PASS"},{"name":"The form owner shadows the document","status":"PASS"},{"name":"An element without a form owner shadows the document, for a handler on an element script never touched","status":"PASS"}]}
