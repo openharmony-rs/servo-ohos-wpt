@@ -1,0 +1,1 @@
+{"status":"OK","subtests":[{"name":"Document is in quirks mode","status":"PASS"},{"name":"Aspect ratio gives the box a definite block size","status":"PASS"},{"name":"Stretch block size resolves against the aspect-ratio block size","status":"PASS"}]}
